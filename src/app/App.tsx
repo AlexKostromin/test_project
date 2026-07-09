@@ -42,7 +42,7 @@ export function App() {
       >
         <Toolbar>
           <Typography variant="h1" component="h1" color="text.primary">
-            Мини-CRM для юриста
+            CRM для юриста
           </Typography>
         </Toolbar>
       </AppBar>
