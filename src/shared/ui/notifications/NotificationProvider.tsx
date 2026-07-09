@@ -1,10 +1,17 @@
-import { useState, useCallback, useEffect, type ReactNode } from 'react'
-import Snackbar from '@mui/material/Snackbar'
+import {
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  type ReactNode,
+  type SyntheticEvent,
+} from 'react'
+import Snackbar, { type SnackbarCloseReason } from '@mui/material/Snackbar'
 import Alert, { type AlertColor } from '@mui/material/Alert'
 import { NotificationContext } from './NotificationContext'
 
 interface Notification {
-  id: number
+  key: number
   message: string
   severity: AlertColor
 }
@@ -14,43 +21,65 @@ interface NotificationProviderProps {
 }
 
 export function NotificationProvider({ children }: NotificationProviderProps) {
-  const [notifications, setNotifications] = useState<Notification[]>([])
-  const [currentId, setCurrentId] = useState(0)
+  const [snackPack, setSnackPack] = useState<readonly Notification[]>([])
   const [open, setOpen] = useState(false)
+  const [messageInfo, setMessageInfo] = useState<Notification | undefined>(
+    undefined
+  )
+  const keyCounter = useRef(0)
 
   const notify = useCallback(
     (message: string, severity: AlertColor = 'info') => {
-      const id = currentId
-      setCurrentId((prev) => prev + 1)
-      setNotifications((prev) => [...prev, { id, message, severity }])
+      keyCounter.current += 1
+      setSnackPack((prev) => [
+        ...prev,
+        { message, severity, key: keyCounter.current },
+      ])
     },
-    [currentId]
+    []
   )
 
-  const handleClose = useCallback(() => {
+  // Официальный MUI-паттерн последовательных снэкбаров: текущее сообщение
+  // (messageInfo) отделено от очереди (snackPack). Пока показывается одно —
+  // следующее ждёт полного закрытия (onExited), а не переоткрывает тост.
+  useEffect(() => {
+    if (snackPack.length > 0 && !messageInfo) {
+      setMessageInfo({ ...snackPack[0] })
+      setSnackPack((prev) => prev.slice(1))
+      setOpen(true)
+    } else if (snackPack.length > 0 && messageInfo && open) {
+      // Пришло новое сообщение, пока висит текущее — закрываем текущее.
+      setOpen(false)
+    }
+  }, [snackPack, messageInfo, open])
+
+  const handleClose = useCallback(
+    (_event: Event | SyntheticEvent, reason?: SnackbarCloseReason) => {
+      if (reason === 'clickaway') {
+        return
+      }
+      setOpen(false)
+    },
+    []
+  )
+
+  const handleAlertClose = useCallback(() => {
     setOpen(false)
   }, [])
 
   const handleExited = useCallback(() => {
-    setNotifications((prev) => prev.slice(1))
+    setMessageInfo(undefined)
   }, [])
-
-  useEffect(() => {
-    if (notifications.length > 0 && !open) {
-      setOpen(true)
-    }
-  }, [notifications, open])
-
-  const currentNotification = notifications[0]
-  const hasNotification = notifications.length > 0
 
   return (
     <NotificationContext.Provider value={{ notify }}>
       {children}
       <Snackbar
+        key={messageInfo?.key}
         open={open}
-        autoHideDuration={4000}
+        autoHideDuration={3000}
         onClose={handleClose}
+        disableWindowBlurListener
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         slotProps={{
           transition: {
@@ -58,14 +87,14 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
           },
         }}
       >
-        {hasNotification ? (
+        {messageInfo ? (
           <Alert
-            onClose={handleClose}
-            severity={currentNotification.severity}
+            onClose={handleAlertClose}
+            severity={messageInfo.severity}
             variant="filled"
             sx={{ width: '100%' }}
           >
-            {currentNotification.message}
+            {messageInfo.message}
           </Alert>
         ) : undefined}
       </Snackbar>
