@@ -25,26 +25,22 @@ export function StatusCounters({
     label: string
     value: number
     status: ClientStatus | 'all'
-    color?: string
   }> = [
     { label: 'Всего клиентов', value: counts.total, status: 'all' },
     {
       label: STATUS_LABELS.new,
       value: counts.new,
       status: 'new',
-      color: 'info.main',
     },
     {
       label: STATUS_LABELS.in_progress,
       value: counts.in_progress,
       status: 'in_progress',
-      color: 'warning.main',
     },
     {
       label: STATUS_LABELS.closed,
       value: counts.closed,
       status: 'closed',
-      color: 'success.main',
     },
   ]
 
@@ -96,7 +92,10 @@ export function StatusCounters({
                   sx={{
                     fontWeight: 700,
                     fontSize: '2rem',
-                    color: counter.color ?? 'text.primary',
+                    color:
+                      selectedStatus === counter.status
+                        ? 'primary.main'
+                        : 'text.primary',
                   }}
                 >
                   {counter.value}

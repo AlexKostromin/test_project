@@ -30,9 +30,18 @@ export function App() {
 
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
-      <AppBar position="static" elevation={1}>
+      <AppBar
+        position="static"
+        color="default"
+        elevation={0}
+        sx={{
+          backgroundColor: 'background.paper',
+          borderBottom: 1,
+          borderColor: 'divider',
+        }}
+      >
         <Toolbar>
-          <Typography variant="h1" component="h1" color="inherit">
+          <Typography variant="h1" component="h1" color="text.primary">
             Мини-CRM для юриста
           </Typography>
         </Toolbar>

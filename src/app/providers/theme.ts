@@ -1,49 +1,40 @@
 import { createTheme } from '@mui/material/styles'
 
-// Деловая сине-нейтральная тема для юридической платформы
+// Пергаментная тема для юридической платформы
 export const theme = createTheme({
   palette: {
+    mode: 'light',
     primary: {
-      main: '#3f51b5', // насыщенный индиго
-      light: '#5c6bc0',
-      dark: '#303f9f',
+      main: '#3B4FE0', // фирменный синий
+      light: '#5B6FFF',
+      dark: '#2A3BB0',
       contrastText: '#fff',
     },
     secondary: {
-      main: '#607d8b', // серо-синий (деловой)
-      light: '#78909c',
-      dark: '#455a64',
-      contrastText: '#fff',
-    },
-    success: {
-      main: '#10b981', // аккуратный зелёный для "закрыт"
-      light: '#34d399',
-      dark: '#059669',
-    },
-    warning: {
-      main: '#f59e0b', // янтарный для "в работе"
-      light: '#fbbf24',
-      dark: '#d97706',
-    },
-    info: {
-      main: '#3b82f6', // синий для "новый"
-      light: '#60a5fa',
-      dark: '#2563eb',
+      main: '#D4A054', // золотой акцент
+      light: '#E0B370',
+      dark: '#B88A45',
+      contrastText: '#0E1116',
     },
     background: {
-      default: '#f5f5f5', // нейтральный серый фон
-      paper: '#ffffff',
+      default: '#EEE8DA', // тёплый кремовый пергамент
+      paper: '#F7F2E6', // светлый пергамент для карточек
     },
     text: {
-      primary: '#212121',
-      secondary: '#616161',
+      primary: '#0E1116', // чернила
+      secondary: '#5A6475', // приглушённый
     },
+    divider: '#D9D2BF', // мягкий бордер
   },
   shape: {
-    borderRadius: 8, // умеренное скругление
+    borderRadius: 12, // мягкое скругление
   },
   typography: {
+    fontSize: 15,
     fontFamily: 'Roboto, -apple-system, BlinkMacSystemFont, sans-serif',
+    body1: {
+      lineHeight: 1.6,
+    },
     h1: {
       fontSize: '1.75rem',
       fontWeight: 600,
@@ -54,38 +45,45 @@ export const theme = createTheme({
       fontWeight: 600,
     },
     button: {
-      textTransform: 'none', // не кричащие кнопки
+      textTransform: 'none',
       fontWeight: 500,
     },
   },
   shadows: [
     'none',
-    '0 1px 3px rgba(0,0,0,0.08)',
-    '0 2px 6px rgba(0,0,0,0.1)',
-    '0 4px 12px rgba(0,0,0,0.12)',
-    '0 8px 24px rgba(0,0,0,0.14)',
-    '0 12px 32px rgba(0,0,0,0.16)',
-    '0 16px 48px rgba(0,0,0,0.18)',
-    '0 20px 64px rgba(0,0,0,0.2)',
-    '0 1px 3px rgba(0,0,0,0.08)',
-    '0 2px 6px rgba(0,0,0,0.1)',
-    '0 4px 12px rgba(0,0,0,0.12)',
-    '0 8px 24px rgba(0,0,0,0.14)',
-    '0 12px 32px rgba(0,0,0,0.16)',
-    '0 16px 48px rgba(0,0,0,0.18)',
-    '0 20px 64px rgba(0,0,0,0.2)',
-    '0 1px 3px rgba(0,0,0,0.08)',
-    '0 2px 6px rgba(0,0,0,0.1)',
-    '0 4px 12px rgba(0,0,0,0.12)',
-    '0 8px 24px rgba(0,0,0,0.14)',
-    '0 12px 32px rgba(0,0,0,0.16)',
-    '0 16px 48px rgba(0,0,0,0.18)',
-    '0 20px 64px rgba(0,0,0,0.2)',
-    '0 1px 3px rgba(0,0,0,0.08)',
-    '0 2px 6px rgba(0,0,0,0.1)',
-    '0 4px 12px rgba(0,0,0,0.12)',
+    '0 1px 2px rgba(0,0,0,0.06)',
+    '0 2px 4px rgba(0,0,0,0.08)',
+    '0 3px 6px rgba(0,0,0,0.09)',
+    '0 4px 8px rgba(0,0,0,0.1)',
+    '0 6px 12px rgba(0,0,0,0.11)',
+    '0 8px 16px rgba(0,0,0,0.12)',
+    '0 10px 20px rgba(0,0,0,0.13)',
+    '0 1px 2px rgba(0,0,0,0.06)',
+    '0 2px 4px rgba(0,0,0,0.08)',
+    '0 3px 6px rgba(0,0,0,0.09)',
+    '0 4px 8px rgba(0,0,0,0.1)',
+    '0 6px 12px rgba(0,0,0,0.11)',
+    '0 8px 16px rgba(0,0,0,0.12)',
+    '0 10px 20px rgba(0,0,0,0.13)',
+    '0 1px 2px rgba(0,0,0,0.06)',
+    '0 2px 4px rgba(0,0,0,0.08)',
+    '0 3px 6px rgba(0,0,0,0.09)',
+    '0 4px 8px rgba(0,0,0,0.1)',
+    '0 6px 12px rgba(0,0,0,0.11)',
+    '0 8px 16px rgba(0,0,0,0.12)',
+    '0 10px 20px rgba(0,0,0,0.13)',
+    '0 1px 2px rgba(0,0,0,0.06)',
+    '0 2px 4px rgba(0,0,0,0.08)',
+    '0 3px 6px rgba(0,0,0,0.09)',
   ],
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          backgroundColor: '#EEE8DA',
+        },
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: {
@@ -99,14 +97,14 @@ export const theme = createTheme({
     MuiCard: {
       styleOverrides: {
         root: {
-          boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+          boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
         },
       },
     },
     MuiPaper: {
       styleOverrides: {
         root: {
-          boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+          boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
         },
       },
     },

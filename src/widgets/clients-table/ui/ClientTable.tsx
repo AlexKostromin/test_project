@@ -58,7 +58,7 @@ export function ClientTable({
     <TableContainer component={Paper} elevation={1}>
       <Table>
         <TableHead>
-          <TableRow sx={{ backgroundColor: 'grey.50' }}>
+          <TableRow sx={{ backgroundColor: 'background.default' }}>
             <TableCell sx={{ fontWeight: 600 }}>Имя</TableCell>
             <TableCell sx={{ fontWeight: 600 }}>Телефон</TableCell>
             <TableCell sx={{ fontWeight: 600 }}>Статус</TableCell>
@@ -72,7 +72,7 @@ export function ClientTable({
           {clients.map((client) => (
             <TableRow
               key={client.id}
-              sx={{ '&:hover': { backgroundColor: 'grey.50' } }}
+              sx={{ '&:hover': { backgroundColor: 'action.hover' } }}
             >
               <TableCell>{client.name}</TableCell>
               <TableCell>{client.phone}</TableCell>
