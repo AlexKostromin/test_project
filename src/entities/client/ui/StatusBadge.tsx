@@ -8,7 +8,7 @@ interface StatusBadgeProps {
 
 const STATUS_STYLES: Record<ClientStatus, { bgcolor: string; color: string }> =
   {
-    new: { bgcolor: '#3B4FE0', color: '#FFFFFF' },
+    new: { bgcolor: '#2A2E37', color: '#FFFFFF' },
     in_progress: { bgcolor: '#D4A054', color: '#FFFFFF' },
     closed: { bgcolor: '#5B9279', color: '#FFFFFF' },
   }

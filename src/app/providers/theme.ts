@@ -5,9 +5,9 @@ export const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#3B4FE0', // фирменный синий
-      light: '#5B6FFF',
-      dark: '#2A3BB0',
+      main: '#2A2E37', // графит (чернильно-графитовый акцент)
+      light: '#3E434F',
+      dark: '#1A1D24',
       contrastText: '#fff',
     },
     secondary: {
