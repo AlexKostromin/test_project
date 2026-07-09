@@ -11,9 +11,10 @@ import {
   orderBy,
   Timestamp,
 } from 'firebase/firestore'
-import { db } from '../firebase'
-import type { Client, ClientStatus } from '../types'
-import { normalizePhone, validateClientInput } from '../lib/clients'
+import { db } from '@/shared/api/firebase'
+import type { Client, ClientStatus } from './types'
+import { normalizePhone } from '@/shared/lib/phone'
+import { validateClientInput } from '@/shared/lib/validation'
 
 // serverTimestamp() ещё не проставлен сервером в момент локального (pending)
 // снапшота — поле приходит null. Показываем текущее время клиента до тех пор,

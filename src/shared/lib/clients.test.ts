@@ -1,11 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import {
-  countByStatus,
-  normalizePhone,
-  validateClientInput,
-  nextStatus,
-} from './clients'
-import type { Client } from '../types'
+import { normalizePhone } from './phone'
+import { validateClientInput } from './validation'
+import { countByStatus, nextStatus } from '@/entities/client'
+import type { Client } from '@/entities/client'
 
 describe('countByStatus', () => {
   it('should return all zeros for empty array', () => {

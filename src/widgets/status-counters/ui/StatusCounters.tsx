@@ -5,9 +5,8 @@ import CardActionArea from '@mui/material/CardActionArea'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
-import type { Client, ClientStatus } from '../types'
-import { STATUS_LABELS } from '../types'
-import { countByStatus } from '../lib/clients'
+import type { Client, ClientStatus } from '@/entities/client'
+import { STATUS_LABELS, countByStatus } from '@/entities/client'
 
 interface StatusCountersProps {
   clients: Client[]

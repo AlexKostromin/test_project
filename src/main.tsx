@@ -11,9 +11,9 @@ import '@fontsource/roboto/300.css'
 import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
-import { App } from './App.tsx'
-import { config, validateConfig } from './config'
-import { theme } from './theme'
+import { App } from '@/app'
+import { config, validateConfig } from '@/shared/config/config'
+import { theme } from '@/app/providers/theme'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {

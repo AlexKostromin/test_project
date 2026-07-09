@@ -1,6 +1,6 @@
 import Chip from '@mui/material/Chip'
-import type { ClientStatus } from '../types'
-import { STATUS_LABELS } from '../types'
+import type { ClientStatus } from '../model/types'
+import { STATUS_LABELS } from '../model/types'
 
 interface StatusBadgeProps {
   status: ClientStatus

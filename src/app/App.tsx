@@ -7,11 +7,11 @@ import Alert from '@mui/material/Alert'
 import IconButton from '@mui/material/IconButton'
 import CloseIcon from '@mui/icons-material/Close'
 import Box from '@mui/material/Box'
-import type { ClientStatus } from './types'
-import { useClients } from './hooks/useClients'
-import { ClientForm } from './components/ClientForm'
-import { ClientTable } from './components/ClientTable'
-import { StatusCounters } from './components/StatusCounters'
+import type { ClientStatus } from '@/entities/client'
+import { useClients } from '@/entities/client'
+import { ClientForm } from '@/features/add-client'
+import { ClientTable } from '@/widgets/clients-table'
+import { StatusCounters } from '@/widgets/status-counters'
 
 export function App() {
   const { clients, loading, error, addClient, updateClientStatus, deleteClient } =

@@ -1,0 +1,5 @@
+export type { Client, ClientStatus } from './model/types'
+export { STATUS_LABELS, STATUS_ORDER } from './model/types'
+export { countByStatus, nextStatus } from './model/status'
+export { useClients } from './model/useClients'
+export { StatusBadge } from './ui/StatusBadge'
