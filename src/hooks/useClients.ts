@@ -1,0 +1,97 @@
+import { useState, useEffect } from 'react'
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  serverTimestamp,
+  query,
+  orderBy,
+  Timestamp,
+} from 'firebase/firestore'
+import { db } from '../firebase'
+import type { Client, ClientStatus } from '../types'
+import { normalizePhone, validateClientInput } from '../lib/clients'
+
+export function useClients() {
+  const [clients, setClients] = useState<Client[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const q = query(collection(db, 'clients'), orderBy('createdAt', 'desc'))
+
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const clientsList = snapshot.docs.map((docSnap) => {
+          const data = docSnap.data()
+          return {
+            id: docSnap.id,
+            name: data.name as string,
+            phone: data.phone as string,
+            status: data.status as ClientStatus,
+            createdAt: (data.createdAt as Timestamp).toDate(),
+            updatedAt: (data.updatedAt as Timestamp).toDate(),
+          }
+        })
+        setClients(clientsList)
+        setLoading(false)
+        setError(null)
+      },
+      (err) => {
+        setError(err.message)
+        setLoading(false)
+      }
+    )
+
+    return () => {
+      unsubscribe()
+    }
+  }, [])
+
+  const addClient = async (data: {
+    name: string
+    phone: string
+    status: ClientStatus
+  }) => {
+    const validation = validateClientInput(data)
+    if (!validation.valid) {
+      throw new Error(Object.values(validation.errors).join(', '))
+    }
+
+    const normalized = {
+      name: data.name.trim(),
+      phone: normalizePhone(data.phone),
+      status: data.status,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }
+
+    await addDoc(collection(db, 'clients'), normalized)
+  }
+
+  const updateClientStatus = async (clientId: string, status: ClientStatus) => {
+    const clientRef = doc(db, 'clients', clientId)
+    await updateDoc(clientRef, {
+      status,
+      updatedAt: serverTimestamp(),
+    })
+  }
+
+  const deleteClient = async (clientId: string) => {
+    const clientRef = doc(db, 'clients', clientId)
+    await deleteDoc(clientRef)
+  }
+
+  return {
+    clients,
+    loading,
+    error,
+    addClient,
+    updateClientStatus,
+    deleteClient,
+  }
+}

@@ -1,0 +1,32 @@
+services:
+  firestore-emulator:
+    build:
+      context: .
+      dockerfile: Dockerfile.emulator
+    ports:
+      - "8080:8080"
+      - "4000:4000"
+    volumes:
+      - firestore-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    environment:
+      - USE_FIREBASE_EMULATOR=true
+      - FIREBASE_PROJECT_ID=demo-lawyer-crm
+    depends_on:
+      firestore-emulator:
+        condition: service_healthy
+
+volumes:
+  firestore-data:
