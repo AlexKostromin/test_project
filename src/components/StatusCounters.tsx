@@ -1,4 +1,10 @@
 import { useMemo } from 'react'
+import Stack from '@mui/material/Stack'
+import Card from '@mui/material/Card'
+import CardActionArea from '@mui/material/CardActionArea'
+import CardContent from '@mui/material/CardContent'
+import Typography from '@mui/material/Typography'
+import Box from '@mui/material/Box'
 import type { Client, ClientStatus } from '../types'
 import { STATUS_LABELS } from '../types'
 import { countByStatus } from '../lib/clients'
@@ -16,49 +22,91 @@ export function StatusCounters({
 }: StatusCountersProps) {
   const counts = useMemo(() => countByStatus(clients), [clients])
 
+  const counters: Array<{
+    label: string
+    value: number
+    status: ClientStatus | 'all'
+    color?: string
+  }> = [
+    { label: 'Всего клиентов', value: counts.total, status: 'all' },
+    {
+      label: STATUS_LABELS.new,
+      value: counts.new,
+      status: 'new',
+      color: 'info.main',
+    },
+    {
+      label: STATUS_LABELS.in_progress,
+      value: counts.in_progress,
+      status: 'in_progress',
+      color: 'warning.main',
+    },
+    {
+      label: STATUS_LABELS.closed,
+      value: counts.closed,
+      status: 'closed',
+      color: 'success.main',
+    },
+  ]
+
   return (
-    <div className="counters">
-      <button
-        className={`counter-card ${selectedStatus === 'all' ? 'active' : ''}`}
-        onClick={() => {
-          onStatusSelect('all')
+    <Box sx={{ mb: 3 }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          '& > *': {
+            flex: { sm: 1 },
+          },
         }}
       >
-        <div className="counter-label">Всего клиентов</div>
-        <div className="counter-value">{counts.total}</div>
-      </button>
-
-      <button
-        className={`counter-card ${selectedStatus === 'new' ? 'active' : ''}`}
-        onClick={() => {
-          onStatusSelect('new')
-        }}
-      >
-        <div className="counter-label">{STATUS_LABELS.new}</div>
-        <div className="counter-value counter-new">{counts.new}</div>
-      </button>
-
-      <button
-        className={`counter-card ${selectedStatus === 'in_progress' ? 'active' : ''}`}
-        onClick={() => {
-          onStatusSelect('in_progress')
-        }}
-      >
-        <div className="counter-label">{STATUS_LABELS.in_progress}</div>
-        <div className="counter-value counter-in-progress">
-          {counts.in_progress}
-        </div>
-      </button>
-
-      <button
-        className={`counter-card ${selectedStatus === 'closed' ? 'active' : ''}`}
-        onClick={() => {
-          onStatusSelect('closed')
-        }}
-      >
-        <div className="counter-label">{STATUS_LABELS.closed}</div>
-        <div className="counter-value counter-closed">{counts.closed}</div>
-      </button>
-    </div>
+        {counters.map((counter) => (
+          <Card
+            key={counter.status}
+            elevation={selectedStatus === counter.status ? 3 : 1}
+            sx={{
+              border: 2,
+              borderColor:
+                selectedStatus === counter.status
+                  ? 'primary.main'
+                  : 'transparent',
+              transition: 'all 0.2s',
+              '&:hover': {
+                transform: 'translateY(-2px)',
+                boxShadow: 3,
+              },
+            }}
+          >
+            <CardActionArea
+              onClick={() => {
+                onStatusSelect(counter.status)
+              }}
+            >
+              <CardContent sx={{ textAlign: 'center', py: 3 }}>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  gutterBottom
+                  sx={{ fontSize: '0.875rem' }}
+                >
+                  {counter.label}
+                </Typography>
+                <Typography
+                  variant="h3"
+                  component="div"
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: '2rem',
+                    color: counter.color ?? 'text.primary',
+                  }}
+                >
+                  {counter.value}
+                </Typography>
+              </CardContent>
+            </CardActionArea>
+          </Card>
+        ))}
+      </Stack>
+    </Box>
   )
 }

@@ -1,4 +1,13 @@
 import { useState, type FormEvent } from 'react'
+import Paper from '@mui/material/Paper'
+import Typography from '@mui/material/Typography'
+import TextField from '@mui/material/TextField'
+import MenuItem from '@mui/material/MenuItem'
+import Button from '@mui/material/Button'
+import Stack from '@mui/material/Stack'
+import CircularProgress from '@mui/material/CircularProgress'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import type { ClientStatus } from '../types'
 import { STATUS_LABELS } from '../types'
 import { validateClientInput } from '../lib/clients'
@@ -50,64 +59,87 @@ export function ClientForm({ onSubmit }: ClientFormProps) {
   }
 
   return (
-    <form className="client-form" onSubmit={handleSubmit}>
-      <h2>Добавить клиента</h2>
+    <Paper elevation={1} sx={{ p: 3, mb: 3 }}>
+      <Typography variant="h2" gutterBottom>
+        Добавить клиента
+      </Typography>
 
-      {submitError && <div className="error-banner">{submitError}</div>}
+      {submitError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {submitError}
+        </Alert>
+      )}
 
-      <div className="form-row">
-        <div className="form-field">
-          <label htmlFor="name">Имя</label>
-          <input
-            type="text"
-            id="name"
+      <Box component="form" onSubmit={handleSubmit} noValidate>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          sx={{ alignItems: 'flex-start' }}
+        >
+          <TextField
+            label="Имя"
             value={name}
             onChange={(e) => {
               setName(e.target.value)
             }}
             disabled={submitting}
             placeholder="Иванов Иван Иванович"
+            error={Boolean(errors.name)}
+            helperText={errors.name}
+            size="small"
+            sx={{ flex: { sm: 2 }, width: { xs: '100%', sm: 'auto' } }}
           />
-          {errors.name && <div className="field-error">{errors.name}</div>}
-        </div>
 
-        <div className="form-field">
-          <label htmlFor="phone">Телефон</label>
-          <input
+          <TextField
+            label="Телефон"
             type="tel"
-            id="phone"
             value={phone}
             onChange={(e) => {
               setPhone(e.target.value)
             }}
             disabled={submitting}
             placeholder="+7 (999) 123-45-67"
+            error={Boolean(errors.phone)}
+            helperText={errors.phone}
+            size="small"
+            sx={{ flex: { sm: 2 }, width: { xs: '100%', sm: 'auto' } }}
           />
-          {errors.phone && <div className="field-error">{errors.phone}</div>}
-        </div>
 
-        <div className="form-field">
-          <label htmlFor="status">Статус</label>
-          <select
-            id="status"
+          <TextField
+            select
+            label="Статус"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value as ClientStatus)
             }}
             disabled={submitting}
+            size="small"
+            sx={{ flex: { sm: 1 }, width: { xs: '100%', sm: 'auto' }, minWidth: 120 }}
           >
-            <option value="new">{STATUS_LABELS.new}</option>
-            <option value="in_progress">{STATUS_LABELS.in_progress}</option>
-            <option value="closed">{STATUS_LABELS.closed}</option>
-          </select>
-        </div>
+            <MenuItem value="new">{STATUS_LABELS.new}</MenuItem>
+            <MenuItem value="in_progress">{STATUS_LABELS.in_progress}</MenuItem>
+            <MenuItem value="closed">{STATUS_LABELS.closed}</MenuItem>
+          </TextField>
 
-        <div className="form-field">
-          <button type="submit" disabled={submitting}>
-            {submitting ? 'Добавление...' : 'Добавить'}
-          </button>
-        </div>
-      </div>
-    </form>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={submitting}
+            sx={{
+              height: '40px',
+              flex: { sm: 1 },
+              width: { xs: '100%', sm: 'auto' },
+              minWidth: 120,
+            }}
+          >
+            {submitting ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              'Добавить'
+            )}
+          </Button>
+        </Stack>
+      </Box>
+    </Paper>
   )
 }

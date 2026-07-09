@@ -1,4 +1,12 @@
 import { useState, useMemo } from 'react'
+import AppBar from '@mui/material/AppBar'
+import Toolbar from '@mui/material/Toolbar'
+import Typography from '@mui/material/Typography'
+import Container from '@mui/material/Container'
+import Alert from '@mui/material/Alert'
+import IconButton from '@mui/material/IconButton'
+import CloseIcon from '@mui/icons-material/Close'
+import Box from '@mui/material/Box'
 import type { ClientStatus } from './types'
 import { useClients } from './hooks/useClients'
 import { ClientForm } from './components/ClientForm'
@@ -11,6 +19,7 @@ export function App() {
   const [selectedStatus, setSelectedStatus] = useState<ClientStatus | 'all'>(
     'all'
   )
+  const [errorVisible, setErrorVisible] = useState(true)
 
   const filteredClients = useMemo(() => {
     if (selectedStatus === 'all') {
@@ -20,13 +29,36 @@ export function App() {
   }, [clients, selectedStatus])
 
   return (
-    <div className="app">
-      <header className="header">
-        <h1>Мини-CRM для юриста</h1>
-      </header>
+    <Box sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
+      <AppBar position="static" elevation={1}>
+        <Toolbar>
+          <Typography variant="h1" component="h1" color="inherit">
+            Мини-CRM для юриста
+          </Typography>
+        </Toolbar>
+      </AppBar>
 
-      <main className="main">
-        {error && <div className="error-banner">{error}</div>}
+      <Container maxWidth="xl" sx={{ py: 4 }}>
+        {error && errorVisible && (
+          <Alert
+            severity="error"
+            sx={{ mb: 3 }}
+            action={
+              <IconButton
+                aria-label="закрыть"
+                color="inherit"
+                size="small"
+                onClick={() => {
+                  setErrorVisible(false)
+                }}
+              >
+                <CloseIcon fontSize="inherit" />
+              </IconButton>
+            }
+          >
+            {error}
+          </Alert>
+        )}
 
         <StatusCounters
           clients={clients}
@@ -42,7 +74,7 @@ export function App() {
           onStatusChange={updateClientStatus}
           onDelete={deleteClient}
         />
-      </main>
-    </div>
+      </Container>
+    </Box>
   )
 }
