@@ -16,6 +16,15 @@ interface Notification {
   severity: AlertColor
 }
 
+// Цвета тостов из дизайн-системы продукта (пергамент + графит + золото),
+// а не дефолтная семантическая палитра MUI.
+const SEVERITY_STYLE: Record<AlertColor, { bg: string; fg: string }> = {
+  success: { bg: '#5B9279', fg: '#FFFFFF' }, // приглушённый зелёный
+  info: { bg: '#2A2E37', fg: '#FFFFFF' }, // графит
+  warning: { bg: '#D4A054', fg: '#0E1116' }, // золото, тёмный текст
+  error: { bg: '#C1666B', fg: '#FFFFFF' }, // приглушённый красный
+}
+
 interface NotificationProviderProps {
   children: ReactNode
 }
@@ -92,7 +101,14 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
             onClose={handleAlertClose}
             severity={messageInfo.severity}
             variant="filled"
-            sx={{ width: '100%' }}
+            sx={{
+              width: '100%',
+              bgcolor: SEVERITY_STYLE[messageInfo.severity].bg,
+              color: SEVERITY_STYLE[messageInfo.severity].fg,
+              '& .MuiAlert-icon, & .MuiAlert-action': {
+                color: SEVERITY_STYLE[messageInfo.severity].fg,
+              },
+            }}
           >
             {messageInfo.message}
           </Alert>
