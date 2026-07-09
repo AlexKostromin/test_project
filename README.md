@@ -79,16 +79,55 @@ npm run dev
 
 ## Подключение реального Firebase-проекта
 
-Если нужно работать с реальным Firestore (не эмулятором):
+### Шаг 1: Создать Firebase-проект
 
-1. Создать Firebase-проект в [Firebase Console](https://console.firebase.google.com/)
-2. Включить Firestore Database (режим Native)
-3. Зарегистрировать веб-приложение в настройках проекта
-4. Скопировать конфиг Firebase
-5. Заполнить `.env`:
+1. Откройте [Firebase Console](https://console.firebase.google.com/)
+2. Нажмите «Add project» (Добавить проект)
+3. Введите название проекта (например, `lawyer-crm-production`)
+4. Следуйте шагам мастера создания проекта
+
+### Шаг 2: Создать Cloud Firestore базу данных
+
+1. В меню слева выберите **Build → Firestore Database**
+2. Нажмите «Create database»
+3. **Выберите режим:** **Native mode** (не Datastore mode!)
+4. **Выберите регион:**
+   - Для российской аудитории рекомендуется **`europe-west3`** (Франкфурт, Германия) — ближайший регион к РФ
+   - **ВАЖНО:** Регион нельзя изменить после создания базы!
+5. **Security Rules:** выберите «Start in production mode» (правила заблокируют доступ до деплоя наших правил)
+
+### Шаг 3: Зарегистрировать Web-приложение
+
+1. В Project Overview → нажмите иконку **Web** (`</>`)
+2. Введите название приложения (например, `lawyer-crm-web`)
+3. **Не включайте** Firebase Hosting (сделаем позже)
+4. Нажмите «Register app»
+5. Скопируйте объект `firebaseConfig` из секции **SDK setup and configuration → Config**:
+
+```javascript
+const firebaseConfig = {
+  apiKey: "AIza...",
+  authDomain: "your-project.firebaseapp.com",
+  projectId: "your-project-id",
+  storageBucket: "your-project.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abc123"
+};
+```
+
+### Шаг 4: Заполнить `.env`
+
+Создайте файл `.env` в корне проекта (или скопируйте `.env.example`):
+
+```bash
+cp .env.example .env
+```
+
+Заполните значения из `firebaseConfig`:
 
 ```env
 USE_FIREBASE_EMULATOR=false
+
 FIREBASE_API_KEY=AIza...
 FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
 FIREBASE_PROJECT_ID=your-project-id
@@ -97,19 +136,121 @@ FIREBASE_MESSAGING_SENDER_ID=123456789
 FIREBASE_APP_ID=1:123456789:web:abc123
 ```
 
-6. Задеплоить Firestore Rules:
+**Важная заметка о безопасности:**
+
+`FIREBASE_API_KEY` **не является секретом**. Это публичный идентификатор, который безопасно встраивается в клиентский код и передаётся в браузер. Реальная защита данных обеспечивается через:
+- **Firestore Security Rules** (проверка прав доступа на уровне базы)
+- **Firebase Authentication** (идентификация пользователей)
+
+Именно поэтому текущие открытые правила (`allow read: if true; allow write: if ...`) — **дыра безопасности**, годная только для прототипа с эмулятором. Перед продакшеном обязательно добавьте Firebase Auth и измените правила на `allow read, write: if request.auth != null && ...`.
+
+### Шаг 5: Установить Firebase CLI (если ещё не установлен)
+
+```bash
+npm install -g firebase-tools
+```
+
+Войдите в аккаунт:
+
+```bash
+firebase login
+```
+
+Привяжите проект к локальной директории:
+
+```bash
+firebase use --add
+```
+
+Выберите созданный проект из списка, введите алиас (например, `production`).
+
+### Шаг 6: Задеплоить Firestore Rules
 
 ```bash
 firebase deploy --only firestore:rules
 ```
 
-7. **ВАЖНО:** Перед продакшеном обновить `firestore.rules` — добавить проверку аутентификации:
+Это применит правила из `firestore.rules` к вашей реальной базе данных.
 
-```javascript
-allow read, write: if request.auth != null && /* остальные правила */;
+### Шаг 7: Запустить приложение с реальным Firebase
+
+**В Docker:**
+
+```bash
+docker compose build
+docker compose up
 ```
 
-Сейчас правила разрешают анонимный доступ — это безопасно только для прототипа с эмулятором.
+Эмулятор **не поднимется** (он вынесен в профиль `emulator`), приложение подключится к реальному Firestore.
+
+**Локально (без Docker):**
+
+```bash
+npm run dev
+```
+
+Откройте http://localhost:5173 — приложение работает с реальным Firestore.
+
+## Деплой на Firebase Hosting
+
+Firebase Hosting — это CDN для статических сайтов с автоматическим SSL-сертификатом и глобальным кешированием.
+
+### Шаги деплоя:
+
+1. Убедитесь, что Firebase CLI установлен и вы авторизованы (`firebase login`)
+
+2. Соберите production-бандл:
+
+```bash
+npm run build
+```
+
+3. Задеплойте приложение и правила:
+
+```bash
+firebase deploy --only hosting,firestore:rules
+```
+
+4. После завершения деплоя Firebase CLI выведет URL вашего приложения:
+
+```
+Hosting URL: https://your-project-id.web.app
+```
+
+Откройте этот URL — приложение работает на Firebase Hosting с вашей реальной Firestore-базой.
+
+### Обновление деплоя
+
+При изменении кода:
+
+```bash
+npm run build
+firebase deploy --only hosting
+```
+
+При изменении Firestore Rules:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+### Примечание
+
+Firebase Hosting автоматически читает конфигурацию из `firebase.json` (секция `hosting`). Настроено:
+- `public: "dist"` — папка со сборкой Vite
+- SPA fallback: все запросы перенаправляются на `/index.html` (для client-side роутинга)
+
+## Работа с эмулятором в Docker
+
+Если нужно запустить эмулятор вместе с приложением (например, для локальной разработки в Docker):
+
+```bash
+docker compose --profile emulator up
+```
+
+Это поднимет:
+- Firestore Emulator на порту 8080 (UI на 4000)
+- Web-приложение на порту 3000 (подключённое к эмулятору)
 
 ## Структура проекта
 

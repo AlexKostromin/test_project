@@ -15,6 +15,13 @@ import { db } from '../firebase'
 import type { Client, ClientStatus } from '../types'
 import { normalizePhone, validateClientInput } from '../lib/clients'
 
+// serverTimestamp() ещё не проставлен сервером в момент локального (pending)
+// снапшота — поле приходит null. Показываем текущее время клиента до тех пор,
+// пока следующий снапшот не принесёт настоящую серверную метку.
+function toDate(value: unknown): Date {
+  return value instanceof Timestamp ? value.toDate() : new Date()
+}
+
 export function useClients() {
   const [clients, setClients] = useState<Client[]>([])
   const [loading, setLoading] = useState(true)
@@ -33,8 +40,8 @@ export function useClients() {
             name: data.name as string,
             phone: data.phone as string,
             status: data.status as ClientStatus,
-            createdAt: (data.createdAt as Timestamp).toDate(),
-            updatedAt: (data.updatedAt as Timestamp).toDate(),
+            createdAt: toDate(data.createdAt),
+            updatedAt: toDate(data.updatedAt),
           }
         })
         setClients(clientsList)

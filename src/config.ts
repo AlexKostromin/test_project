@@ -10,6 +10,8 @@ interface FirebaseConfig {
 interface AppConfig {
   firebase: FirebaseConfig
   useEmulator: boolean
+  emulatorHost: string
+  emulatorPort: number
 }
 
 function getConfig(): AppConfig {
@@ -27,6 +29,8 @@ function getConfig(): AppConfig {
         appId: runtimeConfig.firebaseAppId,
       },
       useEmulator: runtimeConfig.useFirebaseEmulator === 'true',
+      emulatorHost: runtimeConfig.firestoreEmulatorHost || 'localhost',
+      emulatorPort: parseInt(runtimeConfig.firestoreEmulatorPort, 10) || 8080,
     }
   }
 
@@ -41,7 +45,30 @@ function getConfig(): AppConfig {
       appId: import.meta.env.VITE_FIREBASE_APP_ID ?? '',
     },
     useEmulator: import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true',
+    emulatorHost: import.meta.env.VITE_FIRESTORE_EMULATOR_HOST ?? 'localhost',
+    emulatorPort: parseInt(import.meta.env.VITE_FIRESTORE_EMULATOR_PORT ?? '8080', 10),
   }
 }
 
 export const config = getConfig()
+
+/**
+ * Валидирует конфигурацию Firebase.
+ * Возвращает текст ошибки, если конфигурация невалидна, иначе null.
+ */
+export function validateConfig(cfg: AppConfig): string | null {
+  if (cfg.useEmulator) {
+    return null
+  }
+
+  const missing: string[] = []
+  if (!cfg.firebase.apiKey) missing.push('FIREBASE_API_KEY')
+  if (!cfg.firebase.projectId) missing.push('FIREBASE_PROJECT_ID')
+  if (!cfg.firebase.appId) missing.push('FIREBASE_APP_ID')
+
+  if (missing.length > 0) {
+    return `Firebase не сконфигурирован. Не заполнены обязательные переменные: ${missing.join(', ')}. Заполните .env по образцу .env.example, см. README.md`
+  }
+
+  return null
+}

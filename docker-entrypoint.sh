@@ -10,7 +10,9 @@ window.__APP_CONFIG__ = {
   firebaseStorageBucket: "${FIREBASE_STORAGE_BUCKET:-}",
   firebaseMessagingSenderId: "${FIREBASE_MESSAGING_SENDER_ID:-}",
   firebaseAppId: "${FIREBASE_APP_ID:-}",
-  useFirebaseEmulator: "${USE_FIREBASE_EMULATOR:-false}"
+  useFirebaseEmulator: "${USE_FIREBASE_EMULATOR:-false}",
+  firestoreEmulatorHost: "${FIRESTORE_EMULATOR_HOST:-localhost}",
+  firestoreEmulatorPort: "${FIRESTORE_EMULATOR_PORT:-8080}"
 };
 EOF
 

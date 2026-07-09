@@ -8,7 +8,7 @@ export const db = getFirestore(app)
 // Подключаем эмулятор ОДИН РАЗ, только если флаг включён
 if (config.useEmulator) {
   try {
-    connectFirestoreEmulator(db, 'localhost', 8080)
+    connectFirestoreEmulator(db, config.emulatorHost, config.emulatorPort)
   } catch (error) {
     // Игнорируем ошибку повторного подключения (если hot-reload)
     if (
