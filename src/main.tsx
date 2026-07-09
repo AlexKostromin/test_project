@@ -14,6 +14,7 @@ import '@fontsource/roboto/700.css'
 import { App } from '@/app'
 import { config, validateConfig } from '@/shared/config/config'
 import { theme } from '@/app/providers/theme'
+import { NotificationProvider } from '@/shared/ui/notifications'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {
@@ -64,7 +65,9 @@ if (configError) {
     <StrictMode>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <App />
+        <NotificationProvider>
+          <App />
+        </NotificationProvider>
       </ThemeProvider>
     </StrictMode>
   )

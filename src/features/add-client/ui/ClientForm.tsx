@@ -12,6 +12,7 @@ import Box from '@mui/material/Box'
 import type { ClientStatus } from '@/entities/client'
 import { STATUS_LABELS } from '@/entities/client'
 import { clientFormSchema, type ClientFormValues } from '../model/schema'
+import { useNotify } from '@/shared/ui/notifications'
 
 interface ClientFormProps {
   onSubmit: (data: {
@@ -22,6 +23,7 @@ interface ClientFormProps {
 }
 
 export function ClientForm({ onSubmit }: ClientFormProps) {
+  const notify = useNotify()
   const {
     control,
     handleSubmit,
@@ -40,6 +42,7 @@ export function ClientForm({ onSubmit }: ClientFormProps) {
   const onFormSubmit = handleSubmit(async (values) => {
     try {
       await onSubmit(values)
+      notify(`Клиент «${values.name.trim()}» добавлен`, 'success')
       reset()
     } catch (err) {
       setError('root', {
